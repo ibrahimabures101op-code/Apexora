@@ -1681,7 +1681,7 @@ fs.onclick=async()=>{
  }catch(e){}
 };
 for(const n of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(n,()=>{fs.textContent=isFull()?'⛶ EXIT FULLSCREEN':'⛶ FULLSCREEN';resize()});
-
+fs.remove();
 /* ---------- crash damage ---------- */
 let dmg=0,front=0,pull=0,lastHit=0,smokeT=0,crack=null;
 const bent=[0,0,0,0],bits=[];
