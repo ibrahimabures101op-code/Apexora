@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<meta name="viewport" content="width=device-width">
+<body style="font:20px sans-serif;text-align:center">
+<p>Choose your icon picture</p>
+<input type="file" accept="image/*" id="f">
+<div id="out"></div>
+<script>
+f.onchange=()=>{
+  const i=new Image();
+  i.onload=()=>{
+    out.innerHTML='';
+    for(const n of [512,192]){
+      const c=document.createElement('canvas');c.width=c.height=n;
+      const s=Math.min(i.width,i.height);
+      c.getContext('2d').drawImage(i,(i.width-s)/2,(i.height-s)/2,s,s,0,0,n,n);
+      const a=document.createElement('a');
+      a.href=c.toDataURL('image/png');a.download='icon-'+n+'.png';
+      a.textContent='Download icon-'+n+'.png';
+      a.style.cssText='display:block;margin:30px';
+      out.appendChild(a);
+    }
+  };
+  i.src=URL.createObjectURL(f.files[0]);
+};
+  </script>
