@@ -2388,5 +2388,10 @@ garageUI();applyQuality();place(-347,-200,0);
 window.apexReady?window.apexReady():$('load').style.display='none';
 requestAnimationFrame(loop);
 </script>
+  <link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-512.png">
+<script>
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+</script>
 </body>
 </html>
