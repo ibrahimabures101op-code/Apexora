@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<meta name="viewport" content="width=device-width">
+<body style="background:#222;text-align:center;font:20px sans-serif">
+<canvas id="c" width="512" height="512" style="width:80%"></canvas><br>
+<a id="a" style="color:#fff">⬇ Download 512</a><br><br>
+<a id="b" style="color:#fff">⬇ Download 192</a>
+<script>
+const x=c.getContext('2d');
+const g=x.createLinearGradient(0,0,0,512);
+g.addColorStop(0,'#12062e');g.addColorStop(.6,'#ff3d6e');g.addColorStop(.61,'#111');g.addColorStop(1,'#000');
+x.fillStyle=g;x.fillRect(0,0,512,512);
+x.strokeStyle='#0ff';x.lineWidth=8;
+for(const e of[60,452]){x.beginPath();x.moveTo(256,312);x.lineTo(e,512);x.stroke();}
+x.fillStyle='#fff';x.textAlign='center';
+x.font='italic 900 250px sans-serif';x.fillText('A',245,285);
+x.font='italic 900 62px sans-serif';x.fillText('APEXORA',256,400);
+a.href=c.toDataURL();a.download='icon-512.png';
+const s=document.createElement('canvas');s.width=s.height=192;
+s.getContext('2d').drawImage(c,0,0,192,192);
+b.href=s.toDataURL();b.download='icon-192.png';
+</script>
