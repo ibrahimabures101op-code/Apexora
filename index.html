@@ -2445,6 +2445,7 @@ const owned=i=>!PRICE[i]||W.own.includes(i);
 const usd=n=>'$'+n.toLocaleString('en-US');
 if(!owned(S.car))S.car=W.last;
 window.apexPay=n=>{W.cash+=n;keep()};
+window.apexCash=()=>W.cash;
   
 const css=document.createElement('style');
 css.textContent='#cars [data-price]{opacity:.6}#cars [data-price]::after{content:" 🔒 " attr(data-price);font-size:.8em}';
@@ -2612,7 +2613,7 @@ scene.onAfterRender=function(...a){
   lifted=[];
   after.apply(this,a);
 };
-                  }
+                  }  
 garageUI();applyQuality();place(-347,-200,0);
 window.apexReady?window.apexReady():$('load').style.display='none';
 requestAnimationFrame(loop);
