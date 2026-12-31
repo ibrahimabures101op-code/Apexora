@@ -2438,6 +2438,7 @@ clearChunks();
   /* ===================== MONEY + UNLOCKS ===================== */
 {
 const PRICE=[0,8000,3000,25000,5000,10000,12000,20000];
+  window.apexPrice=PRICE;
 let W={cash:1000,own:[0],last:0};
 try{Object.assign(W,JSON.parse(localStorage.getItem('apexora_money')||'{}'))}catch(e){}
 const keep=()=>{try{localStorage.setItem('apexora_money',JSON.stringify(W))}catch(e){}};
@@ -2614,6 +2615,65 @@ scene.onAfterRender=function(...a){
   after.apply(this,a);
 };
                   }  
+  // ===== APEXORA ONE =====
+{
+const TURN=0; // change to 180 if the car faces backwards
+const ID=MODELS.length;
+const best=k=>Math.max(...MODELS.map(m=>m[k]));
+MODELS.push({...MODELS[1],name:'APEXORA ONE',
+  power:best('power')*1.2,
+  mass:Math.min(...MODELS.map(m=>m.mass)),
+  grip:best('grip')+.05,
+  top:MODELS[0].top.map((v,g)=>Math.round(Math.max(...MODELS.map(m=>m.top[g]||0))*1.08))});
+templates.push(buildCar(ID,0x888888,false));
+if(window.apexPrice)window.apexPrice[ID]=100000;
+
+let glb=null;
+const cars=[];
+function dress(c){
+  if(!glb||c.model)return;
+  c.old=[];
+  c.car.traverse(o=>{if(o.isMesh&&o.renderOrder!==1)c.old.push(o)});
+  c.model=glb.clone(true);
+  c.car.add(c.model);
+}
+const original=buildCar;
+buildCar=function(i,...rest){
+  const car=original.call(this,i,...rest);
+  if(i===ID){const c={car};cars.push(c);dress(c);}
+  return car;
+};
+
+import('three/addons/loaders/GLTFLoader.js').then(({GLTFLoader})=>{
+  new GLTFLoader().load('car.glb',g=>{
+    const m=g.scene,size=new THREE.Box3().setFromObject(m).getSize(new THREE.Vector3());
+    const holder=new THREE.Group();holder.add(m);
+    m.rotation.y=(size.x>size.z?Math.PI/2:0)+TURN*Math.PI/180;
+    holder.scale.setScalar(4.6/Math.max(size.x,size.z));
+    const box=new THREE.Box3().setFromObject(holder),mid=box.getCenter(new THREE.Vector3());
+    m.position.x-=mid.x/holder.scale.x;
+    m.position.z-=mid.z/holder.scale.x;
+    m.position.y-=box.min.y/holder.scale.x;
+    m.traverse(o=>{if(o.isMesh)o.castShadow=true});
+    glb=new THREE.Group();glb.add(holder);
+    cars.forEach(dress);
+  },undefined,()=>{try{flash('car.glb NOT FOUND')}catch(e){}});
+});
+
+const before=scene.onBeforeRender;
+const at=new THREE.Vector3(),eye=new THREE.Vector3();
+scene.onBeforeRender=function(...a){
+  before.apply(this,a);
+  a[2].getWorldPosition(eye);
+  for(const c of cars){
+    if(!c.model)continue;
+    c.car.getWorldPosition(at);
+    const inside=Math.hypot(eye.x-at.x,eye.z-at.z)<2.4&&Math.abs(eye.y-at.y)<2.5;
+    c.model.visible=!inside;
+    c.old.forEach(o=>o.visible=inside);
+  }
+};
+}
 garageUI();applyQuality();place(-347,-200,0);
 window.apexReady?window.apexReady():$('load').style.display='none';
 requestAnimationFrame(loop);
