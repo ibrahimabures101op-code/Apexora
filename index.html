@@ -571,6 +571,7 @@ function buildCar(model,color,detail=true){
  }
  const sh=mesh(new THREE.PlaneGeometry(3,5.8).rotateX(-PI/2),shadowMat,car,0,.07,0);sh.renderOrder=1;
  car.userData={body,cabin,glass,paint,tail,wheels,steering,model};
+   if(model===7){car.name='apexora';car.traverse(o=>{let keep=o.renderOrder===1;for(let p=o;p;p=p.parent)if(p===steering?.parent)keep=true;if(o.isMesh&&!keep)o.visible=false});}
  return car;
 }
 const templates=MODELS.map((m,i)=>buildCar(i,0x888888,false));
@@ -2662,10 +2663,7 @@ scene.onBeforeRender=function(...a){
     if(!model){model=glb.clone(true);car.add(model);model.updateMatrixWorld(true);}
     car.getWorldPosition(at);
     const inside=Math.hypot(eye.x-at.x,eye.z-at.z)<2.4&&Math.abs(eye.y-at.y)<2.5;
-    for(const o of car.children){
-      if(o.renderOrder===1)continue;
-      o.visible=o===model?!inside:inside;
-    }
+        model.visible=!inside;
   }
 };
 }
