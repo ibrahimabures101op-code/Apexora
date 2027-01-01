@@ -2664,6 +2664,7 @@ scene.onBeforeRender=function(...a){
     car.getWorldPosition(at);
     const inside=Math.hypot(eye.x-at.x,eye.z-at.z)<2.4&&Math.abs(eye.y-at.y)<2.5;
         model.visible=!inside;
+        for(const o of car.children)if(o!==model&&o.renderOrder!==1)o.visible=inside;
   }
 };
 }
