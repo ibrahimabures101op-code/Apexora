@@ -2643,7 +2643,7 @@ const ready=import('three/addons/loaders/GLTFLoader.js')
  });
 
 const note=document.createElement('div');
-note.style.cssText='position:fixed;top:0;right:0;z-index:999;background:#000c;color:#0f0;font:12px sans-serif;padding:4px 8px;pointer-events:none';
+note.style.cssText='display:none';
 note.textContent='MODEL: loading...';
 ready.then(()=>note.textContent='MODEL: loaded')
      .catch(e=>note.textContent='MODEL ERROR: '+(e.message||e));
