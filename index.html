@@ -2439,7 +2439,7 @@ clearChunks();
 /* =================== END REAL TREES =================== */
   /* ===================== MONEY + UNLOCKS ===================== */
 {
-const PRICE=[0,8000,3000,25000,5000,10000,12000,100000];
+const PRICE=[0,8000,3000,25000,5000,10000,12000,0];
 let W={cash:1000,own:[0],last:0};
 try{Object.assign(W,JSON.parse(localStorage.getItem('apexora_money')||'{}'))}catch(e){}
 const keep=()=>{try{localStorage.setItem('apexora_money',JSON.stringify(W))}catch(e){}};
