@@ -2618,55 +2618,33 @@ scene.onAfterRender=function(...a){
 // ===== APEXORA ONE =====
 {
 const TURN=0; // change to 180 if the car faces backwards
-const ID=7; // PHANTOM LM's place
 if(!MODELS[S.car])S.car=0;
 const best=k=>Math.max(...MODELS.map(m=>m[k]));
-Object.assign(MODELS[ID],{name:'APEXORA ONE',
+Object.assign(MODELS[7],{name:'APEXORA ONE',
   power:best('power')*1.2,
   mass:Math.min(...MODELS.map(m=>m.mass)),
   grip:best('grip')+.05,
   top:MODELS[0].top.map((v,g)=>Math.round(Math.max(...MODELS.map(m=>m.top[g]||0))*1.08))});
-$('cars').children[ID].textContent='APEXORA ONE';
+$('cars').children[7].textContent='APEXORA ONE';
 
-let glb=null;
-const original=buildCar;
-buildCar=function(i,...rest){
-  const car=original.call(this,i,...rest);
-  if(i===ID)car.name='apexora';
-  return car;
-};
+const ready=import('three/addons/loaders/GLTFLoader.js')
+ .then(({GLTFLoader})=>new GLTFLoader().loadAsync('car.glb'))
+ .then(g=>{
+  const m=g.scene,size=new THREE.Box3().setFromObject(m).getSize(new THREE.Vector3());
+  const holder=new THREE.Group();holder.add(m);
+  m.rotation.y=(size.x>size.z?Math.PI/2:0)+TURN*Math.PI/180;
+  holder.scale.setScalar(4.6/Math.max(size.x,size.z));
+  const box=new THREE.Box3().setFromObject(holder),mid=box.getCenter(new THREE.Vector3());
+  m.position.x-=mid.x/holder.scale.x;
+  m.position.z-=mid.z/holder.scale.x;
+  m.position.y-=box.min.y/holder.scale.x;
+  return holder;
+ });
 
-import('three/addons/loaders/GLTFLoader.js').then(({GLTFLoader})=>{
-  new GLTFLoader().load('car.glb',g=>{
-    const m=g.scene,size=new THREE.Box3().setFromObject(m).getSize(new THREE.Vector3());
-    const holder=new THREE.Group();holder.add(m);
-    m.rotation.y=(size.x>size.z?Math.PI/2:0)+TURN*Math.PI/180;
-    holder.scale.setScalar(4.6/Math.max(size.x,size.z));
-    const box=new THREE.Box3().setFromObject(holder),mid=box.getCenter(new THREE.Vector3());
-    m.position.x-=mid.x/holder.scale.x;
-    m.position.z-=mid.z/holder.scale.x;
-    m.position.y-=box.min.y/holder.scale.x;
-    glb=new THREE.Group();glb.name='apexModel';glb.add(holder);
-  },undefined,()=>{try{flash('car.glb NOT FOUND')}catch(e){}});
-});
-
-const before=scene.onBeforeRender;
-const at=new THREE.Vector3(),eye=new THREE.Vector3();
-scene.onBeforeRender=function(...a){
-  before.apply(this,a);
-  if(!glb)return;
-  a[2].getWorldPosition(eye);
-  const found=[];
-  scene.traverse(o=>{if(o.name==='apexora')found.push(o)});
-  for(const car of found){
-    let model=car.children.find(o=>o.name==='apexModel');
-    if(!model){model=glb.clone(true);car.add(model);model.updateMatrixWorld(true);}
-    car.getWorldPosition(at);
-    const inside=Math.hypot(eye.x-at.x,eye.z-at.z)<2.4&&Math.abs(eye.y-at.y)<2.5;
-        model.visible=!inside;
-        for(const o of car.children)if(o!==model&&o.renderOrder!==1)o.visible=inside;
-  }
-};
+window.apexSkin=car=>ready.then(model=>{
+  car.children.forEach(o=>{if(o.renderOrder!==1)o.visible=false});
+  car.add(model.clone(true));
+}).catch(e=>{try{flash('MODEL ERROR')}catch(x){}console.log(e)});
 }
 garageUI();applyQuality();place(-347,-200,0);
 window.apexReady?window.apexReady():$('load').style.display='none';
