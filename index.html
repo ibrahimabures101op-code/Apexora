@@ -2439,7 +2439,7 @@ clearChunks();
 /* =================== END REAL TREES =================== */
   /* ===================== MONEY + UNLOCKS ===================== */
 {
-const PRICE=[0,8000,3000,25000,5000,10000,12000,0];
+const PRICE=[0,8000,3000,25000,5000,10000,12000,100000];
 let W={cash:1000,own:[0],last:0};
 try{Object.assign(W,JSON.parse(localStorage.getItem('apexora_money')||'{}'))}catch(e){}
 const keep=()=>{try{localStorage.setItem('apexora_money',JSON.stringify(W))}catch(e){}};
@@ -2618,7 +2618,7 @@ scene.onAfterRender=function(...a){
                   }  
 // ===== APEXORA ONE =====
 {
-const TURN=0; // change to 180 if the car faces backwards
+const TURN=180; // change to 180 if the car faces backwards
 if(!MODELS[S.car])S.car=0;
 const best=k=>Math.max(...MODELS.map(m=>m[k]));
 Object.assign(MODELS[7],{name:'APEXORA ONE',
