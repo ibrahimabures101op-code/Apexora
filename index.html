@@ -675,6 +675,7 @@ const head=new THREE.SpotLight(0xdde8ff,0,90,.55,.55,1.1);
 function setPlayerCar(){
  if(player.car)player.group.remove(player.car);
  const c=buildCar(S.car,COLORS[S.color]);
+   if(S.car===7)window.apexSkin?.(c);
  /* the outer group carries position and rotation */
  player.group.rotation.order='YXZ';player.car=c;player.group.add(c);
  head.position.set(0,.8,2.1);head.target.position.set(0,0,22);c.add(head,head.target);
@@ -1092,7 +1093,7 @@ for(const r of[3.6,6])mesh(new THREE.TorusGeometry(r,.025,6,96).rotateX(PI/2),st
 for(let i=-3;i<=3;i++)bx(.15,6,.15,std(0x000000,.5,0,{emissive:0x9fc4ff,emissiveIntensity:2}),garage,i*3,3,-11);
 const spot=new THREE.SpotLight(0xffffff,250,30,.6,.6,1.5);spot.position.set(3,8,4);spot.castShadow=true;garage.add(spot);
 let showCar=null,orbit=0;
-function setShowCar(){if(showCar)garage.remove(showCar);showCar=buildCar(S.car,COLORS[S.color]);garage.add(showCar)}
+function setShowCar(){if(showCar)garage.remove(showCar);showCar=buildCar(S.car,COLORS[S.color]);garage.add(showCar);if(S.car===7)window.apexSkin?.(showCar)}
 
 /* ================= POST-PROCESSING & QUALITY ================= */
 const Grade={uniforms:{tDiffuse:{value:null},speed:{value:0}},
@@ -2641,10 +2642,21 @@ const ready=import('three/addons/loaders/GLTFLoader.js')
   return holder;
  });
 
-window.apexSkin=car=>ready.then(model=>{
-  car.children.forEach(o=>{if(o.renderOrder!==1)o.visible=false});
-  car.add(model.clone(true));
-}).catch(e=>{try{flash('MODEL ERROR')}catch(x){}console.log(e)});
+const note=document.createElement('div');
+note.style.cssText='position:fixed;top:0;right:0;z-index:999;background:#000c;color:#0f0;font:12px sans-serif;padding:4px 8px;pointer-events:none';
+note.textContent='MODEL: loading...';
+document.body.appendChild(note);
+ready.then(()=>note.textContent='MODEL: loaded')
+     .catch(e=>note.textContent='MODEL ERROR: '+(e.message||e));
+
+window.apexSkin=car=>{
+  const old=[...car.children];
+  ready.then(model=>{
+    old.forEach(o=>{if(o.renderOrder!==1)o.visible=false});
+    car.add(model.clone(true));
+    note.textContent='MODEL: on the car';
+  }).catch(()=>{});
+};
 }
 garageUI();applyQuality();place(-347,-200,0);
 window.apexReady?window.apexReady():$('load').style.display='none';
