@@ -2806,6 +2806,118 @@ function tick(now){
 }
 requestAnimationFrame(tick);
     }
+  // ===== MULTIPLAYER =====
+{
+const el=(tag,css,parent,text)=>{const e=document.createElement(tag);e.style.cssText=css;e.textContent=text||'';parent.appendChild(e);return e;};
+const look='display:block;width:100%;box-sizing:border-box;margin-top:8px;padding:10px;border:0;border-radius:10px;font-weight:bold;';
+const open=el('button','position:fixed;top:8px;right:10px;z-index:80;padding:10px 14px;border:0;border-radius:10px;background:#2e7d32;color:#fff;font-weight:bold',document.body,'👥 ONLINE');
+const panel=el('div','position:fixed;z-index:90;top:50%;left:50%;transform:translate(-50%,-50%);width:250px;background:#111e;color:#fff;border-radius:14px;padding:14px;text-align:center;display:none',document.body);
+const status=el('div','font-weight:bold',panel,'Play with a friend');
+const hostBtn=el('button',look+'background:#1565c0;color:#fff',panel,'CREATE ROOM');
+const input=el('input',look+'text-align:center',panel);
+input.placeholder='Friend\'s code';input.inputMode='numeric';
+const joinBtn=el('button',look+'background:#ef6c00;color:#fff',panel,'JOIN');
+el('button',look+'background:#555;color:#fff',panel,'CLOSE').onclick=()=>panel.style.display='none';
+open.onclick=()=>panel.style.display='block';
+input.addEventListener('keydown',e=>e.stopPropagation());
+
+let peer=null,conn=null,friend=null,key='',data=null;
+const say=t=>status.textContent=t;
+
+function library(){
+  if(window.Peer)return Promise.resolve();
+  return new Promise((ok,no)=>{
+    const s=el('script','',document.head);
+    s.onload=ok;s.onerror=()=>{s.remove();no();};
+    s.src='https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';
+  });
+}
+function drop(){
+  if(friend)scene.remove(friend);
+  friend=null;key='';data=null;
+}
+function use(c){
+  if(conn&&conn.open){c.on('open',()=>c.close());return;}
+  conn=c;
+  c.on('open',()=>say('CONNECTED ✅ Both open Free Roam'));
+  c.on('data',d=>data=d);
+  c.on('close',()=>{drop();say('Friend left');});
+}
+async function start(code){
+  say('Connecting...');
+  try{await library();}catch(e){say('No internet');return;}
+  if(peer)peer.destroy();
+  drop();conn=null;
+  const mine=String(Math.floor(1000+Math.random()*9000));
+  peer=code?new Peer():new Peer('apexora-'+mine);
+  peer.on('open',()=>{
+    if(code)use(peer.connect('apexora-'+code));
+    else say('Your code: '+mine+' (waiting...)');
+  });
+  peer.on('connection',use);
+  peer.on('error',e=>say('Error: '+e.type));
+}
+hostBtn.onclick=()=>start();
+joinBtn.onclick=()=>{const v=input.value.trim();if(v)start(v);};
+
+let sent=0,before=performance.now();
+function tick(now){
+  requestAnimationFrame(tick);
+  const dt=Math.min(.05,Math.max(0,(now-before)/1000));before=now;
+  const play=G.state==='play';
+  open.style.display=play?'none':'block';
+  if(play)panel.style.display='none';
+
+  if(conn&&conn.open&&now-sent>66){
+    sent=now;
+    conn.send({play,mode:String(G.mode),x:player.x,y:player.y,z:player.z,h:player.h,car:S.car,color:S.color});
+  }
+  if(!data)return;
+  const k=data.car+'-'+data.color;
+  if(k!==key){
+    if(friend)scene.remove(friend);
+    friend=buildCar(data.car,COLORS[data.color],false);
+    friend.rotation.order='YXZ';
+    friend.position.set(data.x,data.y,data.z);
+    if(data.car===7)window.apexSkin?.(friend);
+    scene.add(friend);key=k;
+  }
+  friend.visible=play&&data.play&&data.mode===String(G.mode);
+  const t=Math.min(1,dt*12),p=friend.position;
+  if(Math.hypot(data.x-p.x,data.z-p.z)>30)p.set(data.x,data.y,data.z);
+  else{p.x+=(data.x-p.x)*t;p.y+=(data.y-p.y)*t;p.z+=(data.z-p.z)*t;}
+  const turn=data.h-friend.rotation.y;
+  friend.rotation.y+=Math.atan2(Math.sin(turn),Math.cos(turn))*t;
+}
+requestAnimationFrame(tick);
+  }
+  // ===== ONLINE BUTTON IN MENU =====
+{
+  const all=[...document.querySelectorAll('button,[data-mode],.mode,.card')];
+  const online=all.find(b=>/online/i.test(b.textContent));
+  const ref=all.find(b=>b!==online && /free\s*(roam|drive)/i.test(b.textContent));
+
+  if(online && ref){
+    // same look as the menu buttons
+    online.className=ref.className;
+    online.classList.remove('active','selected','sel','on');
+    online.style.cssText=ref.style.cssText;
+
+    // same layout inside (title + small text)
+    if(ref.children.length){
+      online.innerHTML=ref.innerHTML;
+      online.children[0].textContent='👥 ONLINE';
+      for(let i=1;i<online.children.length;i++)
+        online.children[i].textContent = i===1 ? 'Race a friend' : '';
+    }
+
+    // move it into the menu
+    ref.parentElement.appendChild(online);
+    online.addEventListener('click',e=>e.stopPropagation());
+  }else{
+    flash('Menu button not found');
+  }
+  }
 garageUI();applyQuality();place(-347,-200,0);
 window.apexReady?window.apexReady():$('load').style.display='none';
 requestAnimationFrame(loop);
