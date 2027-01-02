@@ -2657,6 +2657,85 @@ window.apexSkin=car=>{
   }).catch(()=>{});
 };
 }
+  // ===== OAK TREES =====
+{
+const img=new Image();
+img.onload=()=>{
+  const canvas=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c;};
+  const src=canvas(1024,1024),s=src.getContext('2d');
+  s.drawImage(img,0,0,1024,1024);
+  const data=s.getImageData(0,0,1024,1024),d=data.data;
+  for(let i=0;i<d.length;i+=4){
+    const m=Math.min(d[i],d[i+2])-d[i+1];
+    if(m>20){d[i+3]=Math.max(0,255-(m-20)*5);d[i]-=m;d[i+2]-=m;}
+  }
+  s.putImageData(data,0,0);
+
+  let seed=7;
+  const R=()=>(seed=(seed*16807)%2147483647)/2147483647;
+
+  // left half: leaf clump, right half: bark
+  const atlas=canvas(1024,512),g=atlas.getContext('2d');
+  for(let i=0;i<55;i++){
+    const a=R()*Math.PI*2,q=Math.sqrt(R())*180,x=256+Math.cos(a)*q,y=256+Math.sin(a)*q,r=40+R()*30;
+    g.save();g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.clip();
+    g.drawImage(src,320+R()*300,130+R()*270,r*2,r*2,x-r,y-r,r*2,r*2);
+    g.restore();
+  }
+  g.drawImage(img,img.width*.478,img.height*.79,img.width*.044,img.height*.13,512,0,512,512);
+  const map=new THREE.CanvasTexture(atlas);
+  map.colorSpace=THREE.SRGBColorSpace;
+  const mat=new THREE.MeshLambertMaterial({map,alphaTest:.4,vertexColors:true});
+
+  const paint=(geo,shade,left)=>{
+    const u=geo.attributes.uv,col=[];
+    for(let i=0;i<u.count;i++){
+      u.setX(i,left+u.getX(i)*.49);
+      col.push(shade,shade,shade);
+    }
+    geo.setAttribute('color',new THREE.Float32BufferAttribute(col,3));
+    return geo;
+  };
+
+  const tree=old=>{
+    old.computeBoundingBox();
+    const H=old.boundingBox.max.y*1.15,parts=[];
+    parts.push(paint(new THREE.CylinderGeometry(H*.022,H*.045,H*.6,8,1,true).translate(0,H*.3,0),1,.505));
+    for(let k=0;k<4;k++){
+      parts.push(paint(new THREE.CylinderGeometry(H*.008,H*.018,H*.35,5,1,true)
+        .translate(0,H*.175,0).rotateZ(.75).rotateY(k*1.7).translate(0,H*(.35+k*.05),0),.9,.505));
+    }
+    const N=48,mid=new THREE.Vector3(0,H*.66,0);
+    for(let i=0;i<N;i++){
+      const y=1-2*(i+.5)/N,a=i*2.4,flat=Math.sqrt(1-y*y),q=.55+R()*.45;
+      const at=new THREE.Vector3(Math.cos(a)*flat*H*.36*q,y*H*.3*q,Math.sin(a)*flat*H*.36*q);
+      const size=H*(.24+R()*.09);
+      const leaf=new THREE.PlaneGeometry(size,size)
+        .rotateZ(R()*6.28).rotateX((R()-.5)*1.4).rotateY(R()*6.28)
+        .translate(at.x,at.y+mid.y,at.z);
+      const out=at.clone().normalize();out.y+=.6;out.normalize();
+      const n=leaf.attributes.normal;
+      for(let j=0;j<n.count;j++)n.setXYZ(j,out.x,out.y,out.z);
+      const ix=[...leaf.index.array],both=[...ix];
+      for(let j=0;j<ix.length;j+=3)both.push(ix[j],ix[j+2],ix[j+1]);
+      leaf.setIndex(both);
+      parts.push(paint(leaf,.65+.35*(y+1)/2+R()*.1,0));
+    }
+    return mergeGeometries(parts);
+  };
+  const swap=new Map([[pineGeo,tree(pineGeo)],[leafGeo,tree(leafGeo)]]);
+
+  const change=()=>scene.traverse(o=>{
+    const geo=o.isMesh&&swap.get(o.geometry);
+    if(!geo)return;
+    o.geometry=geo;o.material=mat;o.receiveShadow=false;
+    if(o.isInstancedMesh)o.computeBoundingSphere();
+  });
+  change();
+  setInterval(change,300);
+};
+img.src='tree.png';
+      }
 garageUI();applyQuality();place(-347,-200,0);
 window.apexReady?window.apexReady():$('load').style.display='none';
 requestAnimationFrame(loop);
