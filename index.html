@@ -2705,7 +2705,7 @@ img.onload=()=>{
       parts.push(paint(new THREE.CylinderGeometry(H*.008,H*.018,H*.35,5,1,true)
         .translate(0,H*.175,0).rotateZ(.75).rotateY(k*1.7).translate(0,H*(.35+k*.05),0),.9,.505));
     }
-    const N=48,mid=new THREE.Vector3(0,H*.66,0);
+    const N=64,mid=new THREE.Vector3(0,H*.66,0);
     for(let i=0;i<N;i++){
       const y=1-2*(i+.5)/N,a=i*2.4,flat=Math.sqrt(1-y*y),q=.55+R()*.45;
       const at=new THREE.Vector3(Math.cos(a)*flat*H*.36*q,y*H*.3*q,Math.sin(a)*flat*H*.36*q);
